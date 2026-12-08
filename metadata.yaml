@@ -1,0 +1,7 @@
+name: astrbot_plugin_yingying_core
+display_name: 盈盈统一核心（开发）
+desc: Disabled by default; pure-plugin MVP0 requires verified HTTP and platform bindings.
+version: v0.1.0
+author: Local
+repo: https://github.com/ziweixing/astrbot_plugin_yingying_core
+astrbot_version: ">=4.22.0"

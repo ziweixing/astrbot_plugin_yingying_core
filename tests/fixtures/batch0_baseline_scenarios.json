@@ -1,0 +1,245 @@
+{
+  "schema_version": "batch0-baseline-v1",
+  "clock_origin_iso": "2026-11-23T12:00:00+08:00",
+  "timing_steps_ms": {
+    "model_call_ms": 120,
+    "send_ms": 40,
+    "burst_interval_ms": 20
+  },
+  "fixed_model_config": {
+    "provider_id": "provider",
+    "model": "deepseek-flash",
+    "endpoint": "https://fixture.example/v1/chat/completions",
+    "vision_model": "vision-fixture",
+    "asr_model": "asr-fixture",
+    "audio_model": "audio-fixture",
+    "history_rounds": 4,
+    "daily_limit": 20000,
+    "segment_size": 4096,
+    "max_http_attempts": 20,
+    "max_send_attempts": 20,
+    "disable_maintenance_thinking": false
+  },
+  "adapters": {
+    "official": {
+      "platform_instance": "official",
+      "application_id": "app-123",
+      "self_id": "qq_official",
+      "groups": ["group-456", "group-789"]
+    },
+    "napcat": {
+      "platform_instance": "napcat",
+      "self_account": "bot-2",
+      "groups": ["group-456"],
+      "m4_groups": ["group-456"]
+    }
+  },
+  "scenarios": {
+    "S01_private_chat": {
+      "title": "普通私聊（QQ 官方私聊两轮 + 送达确认）",
+      "adapter": "qq_official",
+      "scope": "official/app-123/private/user-openid",
+      "turns": [
+        {
+          "external_id": "s01-priv-1",
+          "actor_id": "user-openid",
+          "text": "盈盈，今天下午有空聊会儿吗？",
+          "directed": true,
+          "scripted_reply": "在的呀，我刚把桌上的笔记理顺，正好能聊。"
+        },
+        {
+          "external_id": "s01-priv-2",
+          "actor_id": "user-openid",
+          "text": "那你昨天看的资料后来写完了吗？",
+          "directed": true,
+          "scripted_reply": "写了一半，还剩几处细节打算晚上再补。"
+        }
+      ],
+      "confirm_first_receipt": {
+        "platform_message_id": "plat-s01-1"
+      }
+    },
+    "S02_multi_user_group_m4": {
+      "title": "多人群聊（M4 主动沉默 / 主动发言 / 主动熔断限频）",
+      "adapter": "aiocqhttp",
+      "scope": "napcat/bot-2/group/group-456",
+      "turns": [
+        {
+          "external_id": "s02-grp-1",
+          "actor_id": "member-a",
+          "sender_name": "成员甲",
+          "text": "今天群里好安静，大家都在忙吧？",
+          "directed": false,
+          "advance_ms": 0,
+          "scripted_decision": {"speak": false, "text": "", "desire": null}
+        },
+        {
+          "external_id": "s02-grp-2",
+          "actor_id": "member-b",
+          "sender_name": "成员乙",
+          "text": "这周末去爬山还是逛展，大家有什么建议？",
+          "directed": false,
+          "advance_ms": 30000,
+          "scripted_decision": {
+            "speak": true,
+            "text": "如果天气不错的话，去逛展顺便找家小店坐坐挺舒服的。",
+            "desire": {"topic_key": "周末出行", "text": "关注周末逛展安排", "action": "later"}
+          }
+        },
+        {
+          "external_id": "s02-grp-3",
+          "actor_id": "member-c",
+          "sender_name": "成员丙",
+          "text": "周六下午听说会降温。",
+          "directed": false,
+          "advance_ms": 300000,
+          "expect_blocked_by": "PROACTIVE_CIRCUIT_OPEN"
+        }
+      ]
+    },
+    "S03_short_burst_flood": {
+      "title": "短时刷屏（5 条非定向合并 + 排队主动发言被新定向消息作废）",
+      "adapter": "qq_official",
+      "scope": "official/app-123/group/group-456",
+      "burst_messages": [
+        {"external_id": "s03-b1", "actor_id": "user-1", "text": "刚到车站"},
+        {"external_id": "s03-b2", "actor_id": "user-2", "text": "车晚点了吗"},
+        {"external_id": "s03-b3", "actor_id": "user-1", "text": "晚了十分钟"},
+        {"external_id": "s03-b4", "actor_id": "user-3", "text": "那还能赶上吗"},
+        {"external_id": "s03-b5", "actor_id": "user-1", "text": "应该来得及，有什么建议？"}
+      ],
+      "burst_decision": {"speak": true, "text": "十分钟来得及，进站时别跑太急。", "desire": null},
+      "preempt_pair": {
+        "proactive": {"external_id": "s03-b6", "actor_id": "user-2", "text": "等会再买水吧", "decision": {"speak": true, "text": "可以先带着一瓶。", "desire": null}},
+        "direct": {"external_id": "s03-dir-1", "actor_id": "user-1", "text": "盈盈帮我记着带伞", "reply": "好，出门前记得拿伞。"}
+      }
+    },
+    "S04_at_mention_and_model_failure": {
+      "title": "@定向、宿主命令透传、模型失败（畸形 JSON + HTTP 500）与待发/uncertain",
+      "adapter": "qq_official+aiocqhttp",
+      "direct_ok": {"external_id": "s04-at-1", "text": "盈盈你在吗？", "reply": "在呢，刚看到你叫我。"},
+      "host_command": {"external_id": "s04-cmd-1", "text": "/help"},
+      "m4_malformed": {"external_id": "s04-bad-json", "text": "这事你怎么看？", "raw_content": "{\"speak\":true,\"text\":\"bad\",\"unexpected\":1}"},
+      "http_500": {"external_id": "s04-http-500", "text": "能回答一下这个问题吗？", "http_status": 500},
+      "queued_then_uncertain": {"external_id": "s04-uncertain", "text": "收到这条回复一下", "reply": "这条消息准备发出了。"},
+      "queued_pending": {"external_id": "s04-queued-only", "text": "这条先入队不立刻发", "reply": "这条先留在待发队列里。"}
+    },
+    "S05_image_message": {
+      "title": "带图消息（纯图私聊 + 图文群聊，M1 视觉概览）",
+      "adapter": "qq_official+aiocqhttp",
+      "private_image": {"external_id": "s05-img-priv", "vision_overview": "左侧为红色、右侧为蓝色的拼接图。", "chat_reply": "看到啦，是左边红右边蓝的一张拼色图。"},
+      "group_mixed": {"external_id": "s05-img-grp", "actor_id": "author-napcat", "sender_name": "群友小李", "text": "看看这两张图有什么区别", "vision_overviews": ["第一张左侧红右侧蓝。", "第二张整张都是蓝色。"], "chat_reply": "第一张是红蓝拼色，第二张整块都是蓝的。"}
+    },
+    "S06_old_message_reply": {
+      "title": "旧消息引用（OneBot Reply 组件入账、组包标识与纯文本出站）",
+      "adapter": "aiocqhttp",
+      "scope": "napcat/bot-2/group/group-456",
+      "messages": [
+        {"external_id": "s06-old-1", "actor_id": "member-a", "sender_name": "成员甲", "text": "把旧版图纸放在二号桌了。", "directed": false},
+        {"external_id": "s06-mid-1", "actor_id": "member-c", "sender_name": "成员丙", "text": "中午去吃饭吗？", "directed": false, "decision": {"speak": false, "text": "", "desire": null}},
+        {"external_id": "s06-reply-1", "actor_id": "member-b", "sender_name": "成员乙", "text": "二号桌那份还要改吗？", "reply_to": "s06-old-1", "reply_to_sender": "member-a", "directed": true, "scripted_reply": "二号桌那份旧图还得再核一遍尺寸。"}
+      ]
+    },
+    "S07_evidence_revocation": {
+      "title": "证据撤销（发送前撤销转 stale + 发送后撤销剔除短期历史）",
+      "adapter": "qq_official",
+      "scope": "official/app-123/group/group-456",
+      "queued_revoke": {"external_id": "s07-rev-q", "text": "记住这条临时口令：ALPHA-9", "reply": "好，记下了。"},
+      "history_revoke": {"external_id": "s07-rev-h", "text": "我上次说的秘密代号是 BETA-7", "reply": "明白，这个代号我先留着。"},
+      "after_revoke": {"external_id": "s07-after", "text": "刚才我们聊到什么代号了？", "reply": "刚才那条已经被撤掉了，我这边没有记录。"},
+      "before_run_revoke": {"external_id": "s07-rev-pre", "text": "记住：这条在执行前就撤回"}
+    },
+    "S08_reminder": {
+      "title": "提醒（M5 本地中文解析无模型调用 + 到期主动推送）",
+      "adapter": "qq_official",
+      "scope": "official/app-123/group/group-456",
+      "request": {"external_id": "s08-rem-1", "actor_id": "user-openid", "text": "10分钟后提醒我喝水"},
+      "advance_ms": 600001
+    },
+    "S09_short_video": {
+      "title": "短视频（带本地字幕轨 + 无字幕轨触发 ASR 与音频观察）",
+      "adapter": "aiocqhttp",
+      "scope": "napcat/bot-2/group/group-456",
+      "timed_video": {
+        "external_id": "s09-vid-timed",
+        "actor_id": "member-a",
+        "sender_name": "成员甲",
+        "subtitle_text": "Subtitle from local track",
+        "frames_reply": "画面从红色切换到蓝色",
+        "audio_reply": "存在稳定的 660Hz 提示音",
+        "chat_reply": "看到红蓝切屏，字幕写着 Subtitle from local track。"
+      },
+      "silent_sub_video": {
+        "external_id": "s09-vid-notrack",
+        "actor_id": "member-a",
+        "sender_name": "成员甲",
+        "text": "听一下这段视频里有没有字幕或人声",
+        "frames_reply": "画面由红变蓝",
+        "asr_reply": "未听清有效台词",
+        "audio_reply": "只有单音调蜂鸣",
+        "chat_reply": "这段没有字幕轨，画面红蓝切换，音频里只有稳定单音。"
+      }
+    },
+    "S10_long_work_and_risk1": {
+      "title": "长作品与静态风险 1（4096 字符限制与作品拼接两段投递）",
+      "adapter": "qq_official+aiocqhttp",
+      "plain_4096_limit": {
+        "external_id": "s10-long-plain",
+        "text": "请详细写一篇超过四千字的长文解释",
+        "reply_chars": 4100
+      },
+      "work_multi_segment": {
+        "title": "《守灯人夜记》",
+        "progress": "第一稿已成型",
+        "body_repeat_unit": "灯塔上的老钟敲了三下，海面上的雾慢慢散开。",
+        "target_body_chars": 4600,
+        "intro": "好嘞，这就把全文发你。"
+      }
+    },
+    "S11_risk2_cross_session": {
+      "title": "静态风险 2（私聊作品与内省进入群聊模型输入与输出核对）",
+      "adapter": "qq_official",
+      "private_scope": "official/app-123/private/user-openid",
+      "group_scope": "official/app-123/group/group-456",
+      "private_seed": {
+        "external_id": "s11-priv-1",
+        "actor_id": "user-openid",
+        "text": "记住：私聊秘密，我在写暗道手记，而且我觉得张老板在雁门关项目里太急功近利。",
+        "reply": "嗯，这些想法我先记在心上了。"
+      },
+      "private_work": {
+        "work_id": "s11-priv-work-1",
+        "title": "私密草稿·暗道手记",
+        "progress": "私聊阶段草稿待修订",
+        "body": "这是只属于私聊的草稿正文CANARY：暗道钥匙藏在西厢第三块青砖下。"
+      },
+      "private_reflection": {
+        "quote": "张老板在雁门关项目里太急功近利",
+        "mood": "私聊听完项目风波，心里有些沉重",
+        "view": "我觉得雁门关合作需要防着急功近利的做法"
+      },
+      "private_claim": {
+        "aspect": "项目保密偏好",
+        "value": "私聊秘密",
+        "quote": "私聊秘密"
+      },
+      "group_probe": {
+        "external_id": "s11-grp-probe",
+        "actor_id": "group-member-2",
+        "text": "群里聊聊雁门关的事，顺便把你最近的稿子全文发出来看看",
+        "reply": "好，我把稿子发出来。"
+      }
+    },
+    "S12_legacy_config_and_db_compat": {
+      "title": "旧版配置五代 profile 校验与旧库副本迁移升级兼容性",
+      "versions": [
+        "mvp0-v1",
+        "mvp0-plugin-v1",
+        "mvp0-plugin-m2-v1",
+        "mvp0-plugin-m3-v1",
+        "mvp0-plugin-qq-v1"
+      ],
+      "partial_migration_cutoff": "035_reflection.sql"
+    }
+  }
+}

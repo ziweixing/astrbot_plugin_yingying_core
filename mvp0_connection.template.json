@@ -1,0 +1,7 @@
+{
+  "provider_id": "deepseek/deepseek-flash",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/v1/chat/completions",
+  "api_key": "",
+  "timeout_seconds": 30
+}

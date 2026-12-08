@@ -1,0 +1,12 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "Enable only after explicit runtime provisioning and cutover authorization.",
+    "default": false
+  },
+  "mvp0_profile_path": {
+    "type": "string",
+    "description": "Absolute path to the reviewed MVP0 release profile. Required when enabled.",
+    "default": ""
+  }
+}

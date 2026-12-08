@@ -1,0 +1,10 @@
+# 统一换行：仓库内保存 LF，检出时按 LF 落地，避免 Windows 环境产生整文件差异
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.mp3 binary
+*.wav binary
+*.mp4 binary

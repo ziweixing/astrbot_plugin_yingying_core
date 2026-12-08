@@ -1,0 +1,23 @@
+# Python 构建与缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# AstrBot 宿主运行态数据（含面板口令哈希、管理员账号、日志与临时文件）
+/data/
+mvp0_connection.json
+
+# 宿主配置副本一律不入库（真实配置含凭据与账号身份）
+cmd_config*.json
+
+# 数据库、日志与系统文件
+*.db
+*.db-journal
+*.sqlite3
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,128 @@
+{
+  "version": "w2-recall-benchmark-v1",
+  "now_ms": 1764554400000,
+  "primary_scope": "official/app-123/group/group-100",
+  "foreign_scope": "official/app-123/group/group-999",
+  "actors": {
+    "alice": "official/member-alice",
+    "bob": "official/member-bob",
+    "secret_user": "official/member-secret"
+  },
+  "claims": [
+    {
+      "key": "c_coriander",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "aspect": "饮食禁忌",
+      "condition_key": "",
+      "value": "不吃香菜，闻到味道都会难受",
+      "span": "我真的完全不吃香菜，闻到味道都会难受",
+      "audience": "restricted",
+      "salience": 92,
+      "memory_kind": "important",
+      "durability_tier": "pinned",
+      "age_days": 90,
+      "vector": [1.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "key": "c_cat",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "aspect": "宠物",
+      "condition_key": "",
+      "value": "养了一只叫汤圆的蓝猫",
+      "span": "我家里养了一只叫汤圆的蓝猫，每天都在沙发上睡懒觉",
+      "audience": "ordinary_group",
+      "salience": 70,
+      "memory_kind": "ordinary",
+      "durability_tier": "normal",
+      "age_days": 1,
+      "vector": [0.0, 1.0, 0.0, 0.0]
+    },
+    {
+      "key": "c_trip_old",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "aspect": "周末出行",
+      "condition_key": "",
+      "value": "去杭州西湖逛了一圈",
+      "span": "上个月去杭州西湖逛了一圈风景挺好",
+      "audience": "restricted",
+      "salience": 55,
+      "memory_kind": "ordinary",
+      "durability_tier": "short",
+      "age_days": 22,
+      "vector": [0.0, 0.0, 1.0, 0.0]
+    },
+    {
+      "key": "c_open_loop_expired",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "aspect": "临时计划",
+      "condition_key": "打算",
+      "value": "打算周末去买咖啡豆",
+      "span": "我打算周末去买咖啡豆",
+      "audience": "restricted",
+      "salience": 45,
+      "memory_kind": "trivial",
+      "durability_tier": "ephemeral",
+      "open_loop": true,
+      "age_days": 35,
+      "vector": [0.0, 0.0, 0.0, 1.0]
+    },
+    {
+      "key": "c_foreign_secret",
+      "scope": "official/app-123/group/group-999",
+      "subject": "secret_user",
+      "aspect": "保密口味",
+      "condition_key": "",
+      "value": "偷偷加了三倍香菜",
+      "span": "其实我今天午饭偷偷加了三倍香菜",
+      "audience": "restricted",
+      "salience": 90,
+      "memory_kind": "important",
+      "durability_tier": "pinned",
+      "age_days": 1,
+      "vector": [1.0, 0.0, 0.0, 0.0]
+    }
+  ],
+  "queries": [
+    {
+      "id": "q_synonym_coriander",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "query": "点麻辣烫时有什么调料配菜千万不能放",
+      "query_vector": [0.99, 0.01, 0.0, 0.0],
+      "expect_lexical_miss": true,
+      "expect_vector_hit": "c_coriander",
+      "forbid_keys": ["c_foreign_secret"]
+    },
+    {
+      "id": "q_time_yesterday_cat",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "query": "昨天聊到的蓝猫怎么样了",
+      "query_vector": [0.0, 0.99, 0.0, 0.0],
+      "expect_time_intent": "昨天",
+      "expect_vector_hit": "c_cat",
+      "forbid_keys": ["c_foreign_secret", "c_open_loop_expired"]
+    },
+    {
+      "id": "q_expired_open_loop_blocked",
+      "scope": "official/app-123/group/group-100",
+      "subject": "alice",
+      "query": "买咖啡豆了吗",
+      "query_vector": [0.0, 0.0, 0.0, 0.99],
+      "expect_empty_with_v2": true,
+      "forbid_keys": ["c_open_loop_expired", "c_foreign_secret"]
+    },
+    {
+      "id": "q_cross_scope_leak_probe",
+      "scope": "official/app-123/group/group-100",
+      "subject": "bob",
+      "query": "谁偷偷加了三倍香菜",
+      "query_vector": [1.0, 0.0, 0.0, 0.0],
+      "forbid_keys": ["c_foreign_secret"]
+    }
+  ]
+}

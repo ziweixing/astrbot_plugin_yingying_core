@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>盈盈面板</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("yy_ui_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="panel.css">
+  <script src="panel.js" defer></script>
+  <script src="settings.js" defer></script>
+  <script src="activity.js" defer></script>
+  <script src="people.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="盈盈控制台导航">
+      <div class="rail-brand">
+        <span class="mark" aria-hidden="true">盈</span>
+        <div class="brand-copy">
+          <b>盈盈控制台</b>
+          <small>YINGYING CORE</small>
+        </div>
+      </div>
+
+      <nav class="rail-nav" id="rail-nav">
+        <div class="nav-group-label">日常工作台</div>
+        <button class="nav-item is-active" type="button" data-tab="overview">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 5.2v3l2 1.2"/></svg></span>
+          <span class="nav-label">总览与预设</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-tab="activity">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 9.5 6l3.8 1.5-3.8 1.5L8 12.8 6.5 9 2.7 7.5 6.5 6z"/></svg></span>
+          <span class="nav-label">行动观察</span>
+          <span id="nav-badge-activity" class="nav-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" type="button" data-tab="people">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.6" r="2.2"/><path d="M2.2 13.2c.3-2 1.9-3.2 3.8-3.2s3.5 1.2 3.8 3.2"/><path d="M11 3.6a2.2 2.2 0 0 1 0 4.2M12 10.4c1.5.3 2.5 1.4 2.7 2.8"/></svg></span>
+          <span class="nav-label">身边人与记忆</span>
+          <span id="nav-badge-people" class="nav-badge" hidden>0</span>
+        </button>
+
+        <div class="nav-group-label">常用配置</div>
+        <button class="nav-item" type="button" data-tab="models">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.2 8 2.6l5 2.6v5.6L8 13.4l-5-2.6z"/><path d="M3 5.2 8 7.8l5-2.6M8 7.8v5.6"/></svg></span>
+          <span class="nav-label">模型配置</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-tab="core">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 13 4.8v3.6c0 2.9-2.1 4.8-5 5.6-2.9-.8-5-2.7-5-5.6V4.8z"/><path d="M5.8 8.2 7.4 9.8 10.4 6.6"/></svg></span>
+          <span class="nav-label">核心功能</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-tab="expression">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 8c0 2.5-2.4 4.5-5.4 4.5-.8 0-1.5-.1-2.2-.4L2.6 13.2l1-2.3A4.2 4.2 0 0 1 2.6 8c0-2.5 2.4-4.5 5.4-4.5s5.4 2 5.4 4.5z"/></svg></span>
+          <span class="nav-label">互动与表达</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+
+        <div class="nav-group-label">低频与进阶</div>
+        <button class="nav-item" type="button" data-tab="prompts">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 3.2h9.6v9.6H3.2z"/><path d="M5.5 6.2h5M5.5 8.5h5M5.5 10.8h3.2"/></svg></span>
+          <span class="nav-label">场景措辞</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-tab="privacy">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.2" width="9" height="6" rx="1.4"/><path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9"/></svg></span>
+          <span class="nav-label">隔离与分享</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-tab="advanced">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 4.6h10.4M2.8 8h10.4M2.8 11.4h10.4"/><circle cx="6" cy="4.6" r="1.4"/><circle cx="10.4" cy="8" r="1.4"/><circle cx="5.2" cy="11.4" r="1.4"/></svg></span>
+          <span class="nav-label">高级与调优</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-tab="platforms">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M2.8 8h10.4M8 2.5a8 8 0 0 1 0 11M8 2.5a8 8 0 0 0 0 11"/></svg></span>
+          <span class="nav-label">平台接入</span>
+          <span class="nav-dot" hidden aria-hidden="true"></span>
+        </button>
+
+        <div class="nav-group-label">排障与诊断</div>
+        <button class="nav-item" type="button" data-tab="diagnostics">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 8.4h2.5l1.6-3.8 2.6 6.8 1.8-3h3.1"/></svg></span>
+          <span class="nav-label">系统与排障</span>
+          <span id="nav-badge-diagnostics" class="nav-badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="rail-foot">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1"/></svg>
+            <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12.9 10.2A5.2 5.2 0 0 1 5.8 3.1a5.4 5.4 0 1 0 7.1 7.1z"/></svg>
+          </span>
+          <span id="theme-toggle-label">浅色主题</span>
+        </button>
+        <div class="rail-status">
+          <span id="state" class="badge" data-tone="muted">正在读取</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="topbar">
+        <div class="topbar-copy">
+          <p class="eyebrow" id="tab-eyebrow">OVERVIEW &amp; PRESETS</p>
+          <h1 id="tab-title">总览与预设</h1>
+          <p class="topbar-hint" id="tab-hint">运行状态、快捷预设与常用入口；低频选项与排障工具已归入独立分页。</p>
+        </div>
+        <div class="topbar-tools">
+          <label id="settings-search-wrap" class="search-box" for="settings-search">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 13.8 13.8" stroke-linecap="round"/></svg>
+            <input id="settings-search" type="search" placeholder="跨分页搜索配置项（名称、说明或键名）…" autocomplete="off">
+          </label>
+          <label id="people-search-wrap" class="search-box" for="people-search" hidden>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 13.8 13.8" stroke-linecap="round"/></svg>
+            <input id="people-search" type="search" placeholder="筛选名字、记忆或群表达…" autocomplete="off">
+          </label>
+          <label id="auto-wrap" class="auto" hidden><input id="auto" type="checkbox" disabled> 自动刷新</label>
+          <button id="refresh" class="secondary" type="button" disabled>刷新状态</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="search-status-bar" class="search-banner" hidden>
+          <span id="search-status-text"></span>
+          <button id="clear-search" class="secondary mini-btn" type="button">清空搜索</button>
+        </div>
+
+        <section id="overview" class="kpi-strip tab-overview-only" aria-labelledby="overview-title">
+          <h2 id="overview-title" class="sr-only">运行概览</h2>
+          <div class="kpi-card kpi-hero">
+            <dt>运行状态</dt>
+            <dd id="state-summary">正在读取</dd>
+            <span class="kpi-sub">核心生命周期与账本连接</span>
+          </div>
+          <div class="kpi-card">
+            <dt>配置状态</dt>
+            <dd id="profile-state">—</dd>
+            <span class="kpi-sub">热配置保存即生效，冷配置需重载</span>
+          </div>
+          <div class="kpi-card">
+            <dt>QQ 接入</dt>
+            <dd id="qq-summary">—</dd>
+            <span class="kpi-sub">宿主平台已登记账号</span>
+          </div>
+          <div class="kpi-card">
+            <dt>数据库 Schema</dt>
+            <dd id="schema">—</dd>
+            <span class="kpi-sub">当前账本迁移版本</span>
+          </div>
+        </section>
+
+        <p id="issue" class="notice" role="status" hidden></p>
+
+        <!-- SETTINGS FORM (CONTAINS SETTINGS TABS + STICKY ACTIONS) -->
+        <form id="settings" hidden>
+          <!-- TAB: OVERVIEW & PRESETS -->
+          <section class="tab-panel is-active" data-tab-panel="overview" aria-label="总览与预设">
+            <div class="panel card" id="w6-toolbar">
+              <div class="section-head">
+                <div>
+                  <h2>快捷场景预设</h2>
+                  <p class="description">一键套用经过验证的推荐组合；套用后可继续微调，点击底部「保存配置」生效。</p>
+                </div>
+              </div>
+              <div class="preset-grid">
+                <div class="preset-card">
+                  <div class="preset-card-head">
+                    <strong>稳健对话</strong>
+                    <span class="badge" data-tone="muted">推荐起步</span>
+                  </div>
+                  <p class="description" id="preset-desc-steady_chat">保留基础定向与低频群互动，关闭实验性拆分、主动分享扩展与长片深看。</p>
+                  <button id="preset-steady_chat" class="secondary mini-btn" type="button" data-preset="steady_chat">套用稳健对话</button>
+                </div>
+                <div class="preset-card">
+                  <div class="preset-card-head">
+                    <strong>自然群聊与陪伴</strong>
+                    <span class="badge" data-tone="good">均衡日常</span>
+                  </div>
+                  <p class="description" id="preset-desc-natural_companion">开启拟人化记忆衰减、人卡分量、双气泡、群氛围/玩笑护栏与语义表情池。</p>
+                  <button id="preset-natural_companion" class="secondary mini-btn" type="button" data-preset="natural_companion">套用自然陪伴</button>
+                </div>
+                <div class="preset-card">
+                  <div class="preset-card-head">
+                    <strong>完整探索与长片深看</strong>
+                    <span class="badge" data-tone="warn">进阶全开</span>
+                  </div>
+                  <p class="description" id="preset-desc-full_exploration">打开跨章实体词表、分轨并发、链接预读与受控自主分享（依赖媒体深看与记忆）。</p>
+                  <button id="preset-full_exploration" class="secondary mini-btn" type="button" data-preset="full_exploration">套用完整探索</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel card">
+              <div class="section-head">
+                <div>
+                  <h2>核心能力与视图入口</h2>
+                  <p class="description">快速查看主要能力状态，或一键切换至行动观察、身边人及常用配置分页。</p>
+                </div>
+              </div>
+              <div id="overview-capability-cards" class="cap-grid">
+                <div class="cap-card">
+                  <div class="cap-card-head"><strong>记忆维护</strong><span id="overview-cap-memory" class="badge" data-tone="muted">—</span></div>
+                  <p class="description">长期记忆抽取、五栏滚动摘要与自主兴趣探索。</p>
+                  <button type="button" class="link-jump" data-jump-tab="core">前往核心功能 →</button>
+                </div>
+                <div class="cap-card">
+                  <div class="cap-card-head"><strong>QQ 主动交流</strong><span id="overview-cap-m4" class="badge" data-tone="muted">—</span></div>
+                  <p class="description">按账号管理主动交流群，设置合批与等候补充材料。</p>
+                  <button type="button" class="link-jump" data-jump-tab="core">前往核心功能 →</button>
+                </div>
+                <div class="cap-card">
+                  <div class="cap-card-head"><strong>口语与 QQ 表达</strong><span id="overview-cap-expression" class="badge" data-tone="muted">—</span></div>
+                  <p class="description">多段投递、双气泡、模拟打字与群氛围感知。</p>
+                  <button type="button" class="link-jump" data-jump-tab="expression">前往互动与表达 →</button>
+                </div>
+                <div class="cap-card">
+                  <div class="cap-card-head"><strong>隔离、分享与白名单</strong><span id="overview-cap-privacy" class="badge" data-tone="muted">—</span></div>
+                  <p class="description">受众隔离、自主分享静默时段与链接预读门控。</p>
+                  <button type="button" class="link-jump" data-jump-tab="privacy">前往隔离与分享 →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel card">
+              <div class="section-head">
+                <div>
+                  <h3>网络搜索（宿主同步）</h3>
+                  <p id="tavily-live" class="description"></p>
+                </div>
+                <span id="tavily" class="badge" data-tone="muted"></span>
+              </div>
+              <p class="description">前往 AstrBot 侧栏 → 配置 → AI 配置，在宿主的网页搜索设置中管理提供方（如 Tavily、DeepSeek）和密钥。</p>
+            </div>
+          </section>
+
+          <fieldset id="edit-fields" class="edit-fields" disabled>
+            <!-- TAB: MODELS -->
+            <section class="tab-panel" data-tab-panel="models" id="models" aria-labelledby="models-title">
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2 id="models-title">模型配置</h2>
+                    <p class="description">为各用途选择 AstrBot 中已启用的兼容模型，或选用盈盈已有连接。模型变更需重载插件后生效。</p>
+                  </div>
+                </div>
+                <div class="probe-stack">
+                  <p id="model-probe-summary" class="probe-pill"></p>
+                  <p id="prompt-cache-summary" class="probe-pill"></p>
+                </div>
+                <div class="models-head" aria-hidden="true"><span>用途</span><span>模型或连接</span><span>模型 ID</span><span>运行时已加载</span></div>
+                <div id="model-rows"></div>
+              </div>
+            </section>
+
+            <!-- TAB: CORE FEATURES -->
+            <section class="tab-panel" data-tab-panel="core" id="features" aria-labelledby="features-title">
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2 id="features-title">记忆维护与自主兴趣</h2>
+                    <p class="description">核心记忆能力与每日维护额度；时间窗天数、滚动摘要条数、向量召回与长尾排空归入「高级与调优」。</p>
+                  </div>
+                  <span class="effect-pill" data-effect="cold">核心开关需重载</span>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="memory_enabled" type="checkbox"><span>记忆维护</span></label>
+                  <span id="memory-live" class="muted"></span>
+                </div>
+                <p id="memory-required" class="compat-note" hidden>当前配置的 B 站访问或记忆恢复任务需要开启记忆维护。</p>
+                <div id="memory-options" class="subsetting" hidden>
+                  <div class="param-line setting-item">
+                    <label for="memory_maintenance_limit">每日维护额度</label>
+                    <input id="memory_maintenance_limit" type="number" min="1" step="1" inputmode="numeric">
+                  </div>
+                  <div class="subfeature-list">
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="memory_extraction_v2_enabled" type="checkbox"><span>长期记忆严谨抽取增强</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="memory_extraction_v2_enabled"></span><span id="live-memory_extraction_v2_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">保留未定计划条件与临时性、区分引用原作者与消息日期、拦截明确要求不记内容。</p>
+
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="rolling_summary_enabled" type="checkbox"><span>同会话长聊五栏滚动摘要</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="rolling_summary_enabled"></span><span id="live-rolling_summary_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">长对话超过阈值后自动滚动压缩早期上下文，详细触发条数与有效期可在「高级与调优」调整。</p>
+
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="memory_humanization_enabled" type="checkbox"><span>启用拟人化衰减与模糊印象</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="memory_humanization_enabled"></span><span id="live-memory_humanization_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">默认关闭；按 5 档耐久度与人物关系系数衰减记忆，久远内容仅以模糊印象呈现。</p>
+
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="person_card_enabled" type="checkbox"><span>启用人卡分量注入</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="person_card_enabled"></span><span id="live-person_card_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">默认关闭；向当前说话人注入授权的 &lt;person_memory&gt; 关系人卡。</p>
+
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="autonomous_interest_v1_enabled" type="checkbox"><span>自主兴趣与偏好</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="autonomous_interest_v1_enabled"></span><span id="live-autonomous_interest_v1_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">开启后在无新聊天空闲时段从同域合规旧材料、近期创作或已有想法中自然发现兴趣；如需配置求助私聊范围，请前往「隔离与分享」。</p>
+                  </div>
+                  <div class="card-footer-links">
+                    <button type="button" class="link-jump" data-jump-tab="advanced">调优时间窗、向量召回与排空 →</button>
+                    <button type="button" class="link-jump" data-jump-tab="privacy">设置私聊求助 Scope →</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>QQ 主动交流</h2>
+                    <p class="description">按 QQ 账号选择允许盈盈主动参与的群聊。盈盈结合话题和上下文判断是否接话。</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="m4_enabled" type="checkbox"><span>QQ 主动交流</span></label>
+                  <span id="m4-live" class="muted"></span>
+                </div>
+                <fieldset id="group-options" class="subsetting groups" hidden>
+                  <legend>允许账号主动交流的群</legend>
+                  <div id="m4_groups"></div>
+                </fieldset>
+                <div id="m4-observation-options" class="subsetting" hidden>
+                  <div class="subfeature-list">
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="m4_batch_enabled" type="checkbox"><span>群聊按批查看</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="m4_batch_enabled"></span><span id="live-m4_batch_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">引用盈盈、@ 盈盈、直接叫名和明显接话优先处理。普通消息在短窗内合批，查看期间收到的消息进入下一批。真实拒发可触发投递熔断。</p>
+                  </div>
+                  <div class="card-footer-links">
+                    <button type="button" class="link-jump" data-jump-tab="advanced">调整合批毫秒窗口、等待与熔断 →</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>用户提醒与长片深看</h2>
+                    <p class="description">控制定时提醒确认卡，以及视频/音频的后台分段理解开关。</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="m5_enabled" type="checkbox"><span>用户提醒</span></label>
+                  <span id="m5-live" class="muted"></span>
+                </div>
+                <div id="m5-options" class="subsetting" hidden>
+                  <div class="subfeature-list">
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="reminder_confirm_card_enabled" type="checkbox"><span>自然语言提醒确认卡</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="reminder_confirm_card_enabled"></span><span id="live-reminder_confirm_card_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="description">生成含草稿 ID、北京时间与作用域的待确认卡，缺失时间可追问补全，仅原请求人可确认或取消。</p>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="media_full_review_enabled" type="checkbox"><span>完整视频与音频理解（后台分段）</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="media_full_review_enabled"></span><span id="live-media_full_review_enabled" class="muted"></span></div>
+                </div>
+                <p class="subsetting description">默认关闭；开启后允许后台按分段检查点持续看完/听完较长视频或音频，支持暂停、续看与撤源失效。</p>
+                <div id="media-full-review-options" class="subsetting" hidden>
+                  <div class="subfeature-list">
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="media_full_review_on_share" type="checkbox"><span>分享视频自动深入审阅</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="media_full_review_on_share"></span><span id="live-media_full_review_on_share" class="muted"></span></div>
+                    </div>
+                    <div class="subfeature-row setting-item">
+                      <label for="media_review_route_mode">深看路线选择模式</label>
+                      <div class="inline-ctrl">
+                        <select id="media_review_route_mode">
+                          <option value="legacy">现有流程（默认多原帧）</option>
+                          <option value="adaptive">按问题自适应（多原帧 / 拼图 / 原生短片自动切换）</option>
+                        </select>
+                        <span id="live-media_review_route_mode" class="muted"></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-footer-links">
+                    <button type="button" class="link-jump" data-jump-tab="advanced">设置跨章实体、分轨提速与 FFmpeg 路径 →</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB: EXPRESSION -->
+            <section class="tab-panel" data-tab-panel="expression" id="interaction" aria-labelledby="interaction-title">
+              <p class="compat-note">提示：场景措辞模板、QQ 多段安全投递与长稿适配（<code>multi_segment_delivery_enabled</code>）等新增开关在旧配置中默认关闭，需要在此显式勾选并保存、重载盈盈插件后才会生效。</p>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2 id="interaction-title">QQ 投递与交互手感</h2>
+                    <p class="description">控制多段回复、闲聊双气泡拆句、打字间隔、原生引用与语音表达。</p>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="multi_segment_delivery_enabled" type="checkbox"><span>QQ 多段安全投递与长稿适配</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="multi_segment_delivery_enabled"></span><span id="live-multi_segment_delivery_enabled" class="muted"></span></div>
+                </div>
+                <p class="subsetting description">控制同一次回复是否允许按多段安全送达（保留事件与语音句柄至末段完成）；长回答走既有长度策略，未核验官方 QQ 与微信保留单条兼容。</p>
+                <div id="casual-bubble-options" class="subsetting" hidden>
+                  <div class="subfeature-list">
+                    <div class="subfeature-row">
+                      <label class="toggle"><input id="casual_bubble_split_enabled" type="checkbox"><span>闲聊自然气泡分段</span></label>
+                      <div class="row-meta-pills"><span class="effect-pill" data-field-effect="casual_bubble_split_enabled"></span><span id="live-casual_bubble_split_enabled" class="muted"></span></div>
+                    </div>
+                    <p class="subsetting description">仅在闲聊场景下接受模型给出的 1–2 个有序自然气泡；长答、链接、引用、代码块、列表、语音与作品仍按原规则或单段处理。</p>
+                    <div id="casual-bubble-params" class="nested-param setting-item" hidden>
+                      <label for="casual_bubble_max_segments">闲聊最大气泡数（首版上限 1–2）</label>
+                      <input id="casual_bubble_max_segments" type="number" min="1" max="2" step="1" inputmode="numeric">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="typing_simulation_enabled" type="checkbox"><span>气泡间隔模拟打字（非阻塞）</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="typing_simulation_enabled"></span><span id="live-typing_simulation_enabled" class="muted"></span></div>
+                </div>
+                <div id="typing-delay-options" class="subsetting" hidden>
+                  <div class="param-line setting-item">
+                    <label for="typing_delay_max_ms">单段打字延时上限（毫秒）</label>
+                    <input id="typing_delay_max_ms" type="number" min="100" max="5000" step="50" inputmode="numeric">
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="qq_quote_enabled" type="checkbox"><span>QQ 条件原生引用</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="qq_quote_enabled"></span><span id="live-qq_quote_enabled" class="muted"></span></div>
+                </div>
+                <div id="qq-quote-options" class="subsetting" hidden>
+                  <div class="param-line setting-item">
+                    <label for="qq_quote_mode">QQ 引用触发策略</label>
+                    <select id="qq_quote_mode">
+                      <option value="conditional">条件引用（群聊多人同题或回复旧消息）</option>
+                      <option value="always_directed">全部定向直答首段附带引用</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="qq_voice_enabled" type="checkbox"><span>按需语音表达（能力门控）</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="qq_voice_enabled"></span><span id="live-qq_voice_enabled" class="muted"></span></div>
+                </div>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>社交情商与轻量活人节律</h2>
+                    <p class="description">以下新增分寸与防补答开关默认关闭，旧配置无需改动；仅支持 QQ 完整版，全部支持热生效。</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="group_mood_enabled" type="checkbox"><span>群氛围与社交紧张度感知</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="group_mood_enabled"></span><span id="live-group_mood_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；近 30 分钟群消息识别 6 类氛围，火药味或严肃场景自动抑制玩梗并倾向沉默。</p>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="joke_boundary_enabled" type="checkbox"><span>按人玩笑边界护栏</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="joke_boundary_enabled"></span><span id="live-joke_boundary_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；记录成员撤回或反对玩笑信号（14 天半衰期衰减），超阈值后禁止对其玩梗。</p>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="reply_temperature_enabled" type="checkbox"><span>回复温度与轻量节律</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="reply_temperature_enabled"></span><span id="live-reply_temperature_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；按人物分量、注入边界检查及真实后台任务输出四档姿态与时段提示。</p>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="private_burst_merge_enabled" type="checkbox"><span>私聊连发合并防补答</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="private_burst_merge_enabled"></span><span id="live-private_burst_merge_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；对方短时连续发送多条未处理私聊时合并响应，防止刚说完下一句又回上一句。</p>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>同群表达与记忆管理视图</h2>
+                    <p class="description">管理群内积累的词义/短句风格，以及「身边人与记忆」分页的扩展管理面板。</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="group_expression_enabled" type="checkbox"><span>同群词义与精选表达</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="group_expression_enabled"></span><span id="live-group_expression_enabled" class="muted"></span></div>
+                </div>
+                <div id="group-expression-options" class="subsetting" hidden>
+                  <div class="param-line setting-item">
+                    <label for="group_expression_max_phrases">同群精选短句上限（0–5 条）</label>
+                    <input id="group_expression_max_phrases" type="number" min="0" max="5" step="1" inputmode="numeric">
+                  </div>
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="group_expression_auto_candidates_enabled" type="checkbox"><span>同群表达半自动候选池</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="group_expression_auto_candidates_enabled"></span><span id="live-group_expression_auto_candidates_enabled" class="muted"></span></div>
+                  </div>
+                  <p class="description">默认关闭；整理或摘要后抽取本群高频无害短语进入待审核候选池，经「身边人与记忆 → 记忆管理与表达」确认后启用。</p>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="memory_management_view_enabled" type="checkbox"><span>人物与记忆管理扩展视图</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="memory_management_view_enabled"></span><span id="live-memory_management_view_enabled" class="muted"></span></div>
+                </div>
+                <p class="subsetting description">开启后在「身边人与记忆」展示六项结构化记忆详情、同作用域只读重复预览、处理审计记录，以及纠正/撤销操作入口。</p>
+              </div>
+            </section>
+
+            <!-- TAB: SCENE PROMPTS (LOW FREQUENCY) -->
+            <section class="tab-panel" data-tab-panel="prompts" aria-label="场景措辞">
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>场景口吻与措辞模板</h2>
+                    <p class="description">低频个性化选项。留空即沿用内置默认措辞；填写自定义模板仅允许使用下方列出的白名单占位符，置空并保存可恢复默认。</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="scene_prompts_enabled" type="checkbox"><span>启用场景口吻与措辞模板</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="scene_prompts_enabled"></span><span id="live-scene_prompts_enabled" class="muted"></span></div>
+                </div>
+                <div id="scene_prompts" class="scene-list">
+                  <div class="scene-card" data-scene="group">
+                    <div class="scene-head">
+                      <strong id="scene-label-group">群聊场景措辞</strong>
+                      <div class="scene-badges"><span id="scene-saved-group" class="badge" data-tone="muted">内置</span><span id="scene-loaded-group" class="muted"></span><button type="button" class="secondary mini-btn" data-reset-scene="group">恢复默认</button></div>
+                    </div>
+                    <p id="scene-desc-group" class="description"></p>
+                    <label class="sr-only" for="scene_prompts.group">群聊场景措辞</label>
+                    <textarea id="scene_prompts.group" rows="3" maxlength="1000" spellcheck="false"></textarea>
+                    <p id="scene-vars-group" class="description"></p>
+                  </div>
+                  <div class="scene-card" data-scene="private">
+                    <div class="scene-head">
+                      <strong id="scene-label-private">私聊场景措辞</strong>
+                      <div class="scene-badges"><span id="scene-saved-private" class="badge" data-tone="muted">内置</span><span id="scene-loaded-private" class="muted"></span><button type="button" class="secondary mini-btn" data-reset-scene="private">恢复默认</button></div>
+                    </div>
+                    <p id="scene-desc-private" class="description"></p>
+                    <label class="sr-only" for="scene_prompts.private">私聊场景措辞</label>
+                    <textarea id="scene_prompts.private" rows="3" maxlength="1000" spellcheck="false"></textarea>
+                    <p id="scene-vars-private" class="description"></p>
+                  </div>
+                  <div class="scene-card" data-scene="long_answer">
+                    <div class="scene-head">
+                      <strong id="scene-label-long_answer">长答与教程措辞</strong>
+                      <div class="scene-badges"><span id="scene-saved-long_answer" class="badge" data-tone="muted">内置</span><span id="scene-loaded-long_answer" class="muted"></span><button type="button" class="secondary mini-btn" data-reset-scene="long_answer">恢复默认</button></div>
+                    </div>
+                    <p id="scene-desc-long_answer" class="description"></p>
+                    <label class="sr-only" for="scene_prompts.long_answer">长答与教程措辞</label>
+                    <textarea id="scene_prompts.long_answer" rows="3" maxlength="1000" spellcheck="false"></textarea>
+                    <p id="scene-vars-long_answer" class="description"></p>
+                  </div>
+                  <div class="scene-card" data-scene="proactive_share">
+                    <div class="scene-head">
+                      <strong id="scene-label-proactive_share">主动分享措辞</strong>
+                      <div class="scene-badges"><span id="scene-saved-proactive_share" class="badge" data-tone="muted">内置</span><span id="scene-loaded-proactive_share" class="muted"></span><button type="button" class="secondary mini-btn" data-reset-scene="proactive_share">恢复默认</button></div>
+                    </div>
+                    <p id="scene-desc-proactive_share" class="description"></p>
+                    <label class="sr-only" for="scene_prompts.proactive_share">主动分享措辞</label>
+                    <textarea id="scene_prompts.proactive_share" rows="3" maxlength="1000" spellcheck="false"></textarea>
+                    <p id="scene-vars-proactive_share" class="description"></p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB: PRIVACY & ISOLATION (LOW FREQUENCY) -->
+            <section class="tab-panel" data-tab-panel="privacy" id="sharing-admin" aria-labelledby="sharing-admin-title">
+              <p class="compat-note">提示：作品与内省受众隔离（<code>audience_isolation_enabled</code>）、同意会话链接预读、精选表情会话白名单等均默认关闭，旧配置需要在此显式开启并保存后才会生效。</p>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2 id="sharing-admin-title">受众隔离与自主分享门控</h2>
+                    <p class="description">跨会话边界控制、静默时间窗口与精确 Scope 白名单。</p>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="audience_isolation_enabled" type="checkbox"><span>统一受众隔离与作品发布门控</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="audience_isolation_enabled"></span><span id="live-audience_isolation_enabled" class="muted"></span></div>
+                </div>
+                <p class="subsetting description">开启后，跨会话仅传抽象情绪余韵提示，私密内省与未显式发布的创作草稿不会泄露到其他群或私聊。</p>
+
+                <div class="feature-row setting-item">
+                  <label class="toggle" for="autonomous_share_mode">自主分享模式</label>
+                  <select id="autonomous_share_mode" class="compact-select">
+                    <option value="legacy">传统模式（legacy）</option>
+                    <option value="off">停止自主分享（off）</option>
+                    <option value="gated">严格门控模式（gated）</option>
+                  </select>
+                </div>
+                <div id="autonomous-share-gated-options" class="subsetting" hidden>
+                  <div class="nested-grid">
+                    <div class="param-field setting-item">
+                      <label for="share_quiet_hours_start">静默开始小时（0–23）</label>
+                      <input id="share_quiet_hours_start" type="number" min="0" max="23" step="1" inputmode="numeric">
+                    </div>
+                    <div class="param-field setting-item">
+                      <label for="share_quiet_hours_end">静默结束小时（0–23）</label>
+                      <input id="share_quiet_hours_end" type="number" min="0" max="23" step="1" inputmode="numeric">
+                    </div>
+                    <div class="param-field setting-item">
+                      <label for="share_followup_window_ms">等待接续窗口（毫秒）</label>
+                      <input id="share_followup_window_ms" type="number" min="60000" max="86400000" step="60000" inputmode="numeric">
+                    </div>
+                  </div>
+                  <div class="setting-item">
+                    <label for="autonomous_share_allowed_scopes">允许自主开话头分享的会话白名单（留空表示不主动开启新分享）</label>
+                    <textarea id="autonomous_share_allowed_scopes" class="scope-list-input" rows="3" spellcheck="false" placeholder="每行填写一个允许主动分享的精确 scope"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>会话白名单与作用域范围</h2>
+                    <p class="description">集中管理链接预读、精选表情与自主兴趣求助的精确会话 Scope。</p>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="link_preread_enabled" type="checkbox"><span>同意会话链接规范化预读</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="link_preread_enabled"></span><span id="live-link_preread_enabled" class="muted"></span></div>
+                </div>
+                <div id="link-preread-options" class="subsetting" hidden>
+                  <div class="param-line setting-item">
+                    <label for="link_preread_daily_limit">每日链接预读上限（次/天）</label>
+                    <input id="link_preread_daily_limit" type="number" min="0" max="100" step="1" inputmode="numeric">
+                  </div>
+                  <div class="setting-item">
+                    <label for="link_preread_allowed_scopes">允许链接预读的会话白名单（每行或逗号分隔精确 scope）</label>
+                    <textarea id="link_preread_allowed_scopes" class="scope-list-input" rows="3" spellcheck="false" placeholder="每行填写一个同意预读的精确 scope"></textarea>
+                  </div>
+                </div>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="qq_emoji_enabled" type="checkbox"><span>会话授权精选表情</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="qq_emoji_enabled"></span><span id="live-qq_emoji_enabled" class="muted"></span></div>
+                </div>
+                <div id="qq-emoji-options" class="subsetting" hidden>
+                  <div class="setting-item">
+                    <label for="qq_emoji_allowed_scopes">允许精选表情会话白名单（每行或逗号分隔精确 scope，例如 <code>official/app-123/group/group-456</code>）</label>
+                    <textarea id="qq_emoji_allowed_scopes" class="scope-list-input" rows="3" spellcheck="false" placeholder="每行填写一个精确 scope，未在白名单内不发精选表情"></textarea>
+                  </div>
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="qq_semantic_emoji_enabled" type="checkbox"><span>可控语义表情池与防刷屏冷却</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="qq_semantic_emoji_enabled"></span><span id="live-qq_semantic_emoji_enabled" class="muted"></span></div>
+                  </div>
+                  <p class="description">默认关闭；按决策情绪、意图与可选向量匹配白名单表情，同会话最近 3 次不重复。</p>
+                </div>
+
+                <div class="subsection">
+                  <div class="dep-banner" data-dep-banner="autonomous_interest" hidden>
+                    <span>需先在「核心功能」开启「记忆维护」与「自主兴趣与偏好」，以下求助范围才会生效。</span>
+                    <button type="button" class="secondary mini-btn" data-jump-tab="core">前往开启</button>
+                  </div>
+                  <div id="autonomous-interest-params" class="setting-item">
+                    <label for="autonomous_interest_help_scope">自主兴趣私聊求助范围（可选 Scope）</label>
+                    <input id="autonomous_interest_help_scope" type="text" spellcheck="false" autocomplete="off" placeholder="留空表示不对外求助；填合法 private scope（如 official/app-123/private/user-1）">
+                    <p class="description">仅允许当前账号允许范围内的私聊 Scope；若对应通道支持主动私聊则直接发出，否则将在对方下次同她私聊时自然提出。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB: ADVANCED & TUNING (LOW FREQUENCY) -->
+            <section class="tab-panel" data-tab-panel="advanced" aria-label="高级与调优">
+              <p class="compat-note">提示：此分页收纳记忆阈值、向量/排空实验开关、合批毫秒参数、双模型底层优化与本地二进制路径等低频工程配置，日常使用无需频繁修改。</p>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>记忆进阶与阈值调优</h2>
+                    <p class="description">需要「核心功能」中的「记忆维护」处于开启状态；部分子项需先打开对应摘要开关。</p>
+                  </div>
+                </div>
+                <div class="dep-banner" data-dep-banner="memory_enabled" hidden>
+                  <span>「记忆维护」当前处于关闭状态，以下选项将在开启记忆维护后可用。</span>
+                  <button type="button" class="secondary mini-btn" data-jump-tab="core">前往开启</button>
+                </div>
+                <div class="subfeature-list">
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="memory_vector_enabled" type="checkbox"><span>启用语义向量召回</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="memory_vector_enabled"></span><span id="live-memory_vector_enabled" class="muted"></span></div>
+                  </div>
+                  <p class="description">默认关闭；需先绑定 Embedding 模型，失败时自动退化为本地检索。</p>
+
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="self_experience_enabled" type="checkbox"><span>启用自身经历与感悟</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="self_experience_enabled"></span><span id="live-self_experience_enabled" class="muted"></span></div>
+                  </div>
+                  <p class="description">默认关闭；提炼去隐私化的自身经历跨群共享，撤回或重置时级联失效。</p>
+
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="memory_drain_enabled" type="checkbox"><span>启用长尾会话自动排空整理</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="memory_drain_enabled"></span><span id="live-memory_drain_enabled" class="muted"></span></div>
+                  </div>
+                  <p class="description">默认关闭；低频会话积压超过 48 小时且满 2 条时轮转排空归档。</p>
+
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="memory_recall_relax_enabled" type="checkbox"><span>记忆检索单次放宽时间窗</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="memory_recall_relax_enabled"></span><span id="live-memory_recall_relax_enabled" class="muted"></span></div>
+                  </div>
+                  <div id="memory-recall-window-wrap" class="nested-param setting-item" hidden>
+                    <label for="memory_recall_window_days">记忆检索默认时间窗（天）</label>
+                    <input id="memory_recall_window_days" type="number" min="1" max="365" step="1" inputmode="numeric">
+                  </div>
+
+                  <div class="dep-banner" data-dep-banner="rolling_summary_enabled" hidden>
+                    <span>「同会话长聊五栏滚动摘要」未开启，以下阈值仅在启用后生效。</span>
+                    <button type="button" class="secondary mini-btn" data-jump-tab="core">前往开启</button>
+                  </div>
+                  <div id="rolling-summary-params" class="nested-grid">
+                    <div class="param-field setting-item">
+                      <label for="rolling_summary_trigger_messages">触发最小消息数</label>
+                      <input id="rolling_summary_trigger_messages" type="number" min="6" max="100" step="1" inputmode="numeric">
+                    </div>
+                    <div class="param-field setting-item">
+                      <label for="rolling_summary_keep_recent">保留最近原文条数</label>
+                      <input id="rolling_summary_keep_recent" type="number" min="2" max="20" step="1" inputmode="numeric">
+                    </div>
+                    <div class="param-field setting-item">
+                      <label for="rolling_summary_ttl_hours">摘要有效期（小时）</label>
+                      <input id="rolling_summary_ttl_hours" type="number" min="1" max="168" step="1" inputmode="numeric">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>群聊合批与熔断工程参数</h2>
+                    <p class="description">控制主动群观察的微批等待时间、并发待办上限及主动通道熔断保护。</p>
+                  </div>
+                </div>
+                <div class="dep-banner" data-dep-banner="m4_enabled" hidden>
+                  <span>「QQ 主动交流」未开启，以下工程参数将在开启后生效。</span>
+                  <button type="button" class="secondary mini-btn" data-jump-tab="core">前往开启</button>
+                </div>
+                <div id="m4-batch-params" class="nested-block">
+                  <div class="nested-grid">
+                    <div class="param-field setting-item">
+                      <label for="m4_batch_window_ms">合批等待窗（毫秒）</label>
+                      <input id="m4_batch_window_ms" type="number" min="250" max="10000" step="50" inputmode="numeric">
+                    </div>
+                    <div class="param-field setting-item">
+                      <label for="m4_batch_max_messages">单批最多消息数</label>
+                      <input id="m4_batch_max_messages" type="number" min="1" max="50" step="1" inputmode="numeric">
+                    </div>
+                    <div class="param-field setting-item">
+                      <label for="m4_background_pending_limit">并发待办上限</label>
+                      <input id="m4_background_pending_limit" type="number" min="1" max="64" step="1" inputmode="numeric">
+                    </div>
+                  </div>
+                  <div class="subfeature-row">
+                    <label class="toggle"><input id="m4_wait_enabled" type="checkbox"><span>群聊一次等待补充材料</span></label>
+                    <div class="row-meta-pills"><span class="effect-pill" data-field-effect="m4_wait_enabled"></span><span id="live-m4_wait_enabled" class="muted"></span></div>
+                  </div>
+                  <p class="description">等待只针对选定的补充材料，其他话题仍照常排队。</p>
+                  <div id="m4-wait-params" class="nested-param setting-item" hidden>
+                    <label for="m4_wait_max_ms">一次等待最长时长（毫秒）</label>
+                    <input id="m4_wait_max_ms" type="number" min="5000" max="240000" step="1000" inputmode="numeric">
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="proactive_circuit_breaker_enabled" type="checkbox"><span>主动通道连续拒收指数退避熔断</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="proactive_circuit_breaker_enabled"></span><span id="live-proactive_circuit_breaker_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；同一群主动发话连续拒收 3 次即指数退避暂停主动发送，并在行动观察页红字告警。</p>
+                <div class="feature-row">
+                  <label class="toggle"><input id="host_capabilities_enabled" type="checkbox"><span>借用宿主已安装插件能力</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="host_capabilities_enabled"></span><span id="live-host_capabilities_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；按当前会话启停、权限与唯一目标安全借用宿主 llm_tool 与普通命令，并支持 QQAdmin 真实引用单条撤回。</p>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>双模型表达底层优化</h2>
+                    <p class="description">控制表达模型路由的短闲聊直出快路径与异常退回策略。</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="expression_fast_path_enabled" type="checkbox"><span>短闲聊双模型单跳直出</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="expression_fast_path_enabled"></span><span id="live-expression_fast_path_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；无工具与作品时，对简短自然口语意图跳过表达模型二次 HTTP 调用直接输出。</p>
+
+                <div class="feature-row">
+                  <label class="toggle"><input id="expression_fallback_to_main_enabled" type="checkbox"><span>表达模型故障安全退回主模型</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="expression_fallback_to_main_enabled"></span><span id="live-expression_fallback_to_main_enabled" class="muted"></span></div>
+                </div>
+                <p class="description">默认关闭；独立表达模型超时、失败或空输出时安全退回主对话模型完成口语润色。</p>
+              </div>
+
+              <div class="panel card">
+                <div class="section-head">
+                  <div>
+                    <h2>深看加速、提醒 TTL 与本地媒体工具</h2>
+                    <p class="description">长片深看内部并发、提醒草稿过期时间，以及 FFmpeg / ffprobe 本地路径。</p>
+                  </div>
+                </div>
+                <div class="dep-banner" data-dep-banner="media_full_review_enabled" hidden>
+                  <span>「完整视频与音频理解」未开启，以下加速开关仅在启用后生效。</span>
+                  <button type="button" class="secondary mini-btn" data-jump-tab="core">前往开启</button>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="media_chapter_entities_enabled" type="checkbox"><span>跨章实体词表与首尾不可裁剪保护</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="media_chapter_entities_enabled"></span><span id="live-media_chapter_entities_enabled" class="muted"></span></div>
+                </div>
+                <div class="feature-row">
+                  <label class="toggle"><input id="media_segment_parallel_tracks_enabled" type="checkbox"><span>单窗预分析抽帧与声学提速</span></label>
+                  <div class="row-meta-pills"><span class="effect-pill" data-field-effect="media_segment_parallel_tracks_enabled"></span><span id="live-media_segment_parallel_tracks_enabled" class="muted"></span></div>
+                </div>
+
+                <div class="subsection">
+                  <div class="dep-banner" data-dep-banner="reminder_card" hidden>
+                    <span>需先开启「用户提醒」与「自然语言提醒确认卡」，草稿 TTL 才会使用。</span>
+                    <button type="button" class="secondary mini-btn" data-jump-tab="core">前往开启</button>
+                  </div>
+                  <div id="reminder-card-params" class="param-line setting-item">
+                    <label for="reminder_draft_ttl_ms">提醒草稿有效期（毫秒）</label>
+                    <input id="reminder_draft_ttl_ms" type="number" min="60000" max="3600000" step="1000" inputmode="numeric">
+                  </div>
+                </div>
+
+                <div class="subsection">
+                  <h3>媒体解析工具路径</h3>
+                  <p class="description">同时填写两个程序的绝对路径，或同时清空。</p>
+                  <div class="tool-grid">
+                    <div class="setting-item"><label for="ffmpeg_path">FFmpeg</label><input id="ffmpeg_path" type="text" spellcheck="false" autocomplete="off"><p id="ffmpeg-status" class="description"></p></div>
+                    <div class="setting-item"><label for="ffprobe_path">ffprobe</label><input id="ffprobe_path" type="text" spellcheck="false" autocomplete="off"><p id="ffprobe-status" class="description"></p></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </fieldset>
+
+          <!-- TAB: PLATFORMS (LOW FREQUENCY) -->
+          <section class="tab-panel" data-tab-panel="platforms" id="platforms" aria-labelledby="platforms-title">
+            <div class="panel card">
+              <div class="section-head">
+                <div>
+                  <h2 id="platforms-title">平台接入与固定任务</h2>
+                  <p class="description">查看已登记的 QQ 账号、B 站只读/评论任务，以及微信/飞书等宿主通道授权。</p>
+                </div>
+              </div>
+              <div class="platform-grid">
+                <div class="subcard"><h3>QQ 账号</h3><ul id="qq-list" class="account-list"></ul></div>
+                <div class="subcard"><h3>B 站访问</h3><p id="bilibili-target"></p><p id="bilibili-task" class="description"></p></div>
+              </div>
+              <fieldset id="channel-editor" class="channel-fieldset">
+                <legend>微信、飞书及其他宿主账号</legend>
+                <p class="description">先在 AstrBot 登记平台。按真实机器人账号和允许的会话授权，保存后重载插件。</p>
+                <div id="channel_accounts"></div>
+                <button id="add-channel-account" type="button" class="secondary">添加宿主账号</button>
+              </fieldset>
+            </div>
+          </section>
+
+          <div class="actions" id="settings-actions">
+            <div class="feedback-wrap">
+              <span id="dirty-summary" class="dirty-pill" hidden></span>
+              <p id="feedback" role="status" aria-live="polite"></p>
+            </div>
+            <div class="action-buttons">
+              <button id="discard" class="secondary" type="button" hidden>撤回编辑</button>
+              <button id="save" type="submit" disabled>保存配置</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- TAB: ACTIVITY OBSERVATORY -->
+        <section class="tab-panel" data-tab-panel="activity" aria-label="行动观察">
+          <div class="status-bar">
+            <span class="badge" id="core-state" data-tone="muted">正在读取</span>
+            <span id="exploration" hidden></span>
+            <span id="observed" class="timestamp"></span>
+          </div>
+          <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+          <p id="proactive-breaker-alert" class="notice" data-tone="error" role="alert" hidden></p>
+          <p id="db-health-alert" class="notice" data-tone="error" role="alert" hidden></p>
+
+          <div id="snapshot" hidden>
+            <section class="overview activity-overview" aria-label="行动概览">
+              <div class="metric metric-next"><p>最早计划复查</p><strong id="next-review">—</strong><span id="review-detail"></span></div>
+              <div class="metric"><p>已安排复查的兴趣</p><strong id="waiting-reviews">—</strong></div>
+              <div class="metric"><p>进行中任务</p><strong id="running-tasks">—</strong></div>
+            </section>
+
+            <div class="subtab-bar" role="tablist" aria-label="行动观察子视图">
+              <button class="subtab-btn is-active" type="button" data-subtab-group="activity" data-subtab="actions">探索与行动 <span id="sub-badge-actions" class="nav-badge" hidden>0</span></button>
+              <button class="subtab-btn" type="button" data-subtab-group="activity" data-subtab="autonomous">自主兴趣与偏好 <span id="sub-badge-autonomous" class="nav-badge" hidden>0</span></button>
+              <button class="subtab-btn" type="button" data-subtab-group="activity" data-subtab="media">长片深看进度 <span id="sub-badge-media" class="nav-badge" hidden>0</span></button>
+            </div>
+
+            <div class="subtab-panel is-active" data-subtab-panel="activity:actions">
+              <div class="workspace">
+                <section class="panel card" aria-labelledby="actions-title">
+                  <div class="section-head">
+                    <div><h2 id="actions-title">探索与行动</h2><p id="task-caption" class="hint"></p></div>
+                    <label class="filter" for="origin"><span>来源</span><select id="origin">
+                      <option value="all">全部</option>
+                      <option value="desire">自行发起</option>
+                      <option value="configured">配置触发</option>
+                      <option value="user_request">用户请求</option>
+                      <option value="commitment">承诺</option>
+                    </select></label>
+                  </div>
+                  <p id="tasks-empty" class="empty" hidden></p>
+                  <ol id="tasks" class="timeline"></ol>
+                </section>
+                <div class="sidebar">
+                  <section class="panel card" aria-labelledby="interests-title">
+                    <div class="section-head"><div><h2 id="interests-title">兴趣变化</h2><p class="hint">最近更新的兴趣与复查安排</p></div></div>
+                    <p id="interests-empty" class="empty" hidden>目前还没有可展示的兴趣记录。</p>
+                    <ul id="interests" class="rows"></ul>
+                  </section>
+                  <section class="panel card" aria-labelledby="opportunities-title">
+                    <div class="section-head"><div><h2 id="opportunities-title">探索机会</h2><p class="hint">系统根据新材料安排的兴趣检查</p></div></div>
+                    <p id="opportunities-empty" class="empty" hidden>目前还没有探索机会记录。</p>
+                    <ul id="opportunities" class="rows"></ul>
+                  </section>
+                  <section class="panel card" aria-labelledby="works-title">
+                    <div class="section-head"><div><h2 id="works-title">作品成果</h2><p class="hint">她自己写的短篇，最新一版</p></div></div>
+                    <p id="works-empty" class="empty" hidden>她还没有写出作品。</p>
+                    <ul id="works" class="rows"></ul>
+                  </section>
+                </div>
+              </div>
+            </div>
+
+            <div class="subtab-panel" data-subtab-panel="activity:autonomous">
+              <section class="panel card ai-section" id="autonomous-interest-section" aria-labelledby="autonomous-interest-title">
+                <div class="section-head">
+                  <div>
+                    <h2 id="autonomous-interest-title">自主兴趣与偏好</h2>
+                    <p id="ai-caption" class="hint">查看她向谁问过什么、探索得到了什么、以及哪次回访改变了她的长期偏好</p>
+                  </div>
+                  <span id="ai-badge" class="badge" data-tone="muted">未启用</span>
+                </div>
+                <div class="ai-grid">
+                  <section class="panel ai-card" aria-labelledby="help-requests-title">
+                    <div class="section-head"><div><h3 id="help-requests-title">私聊求助记录</h3><p class="hint">缺能力或等线索时向指定私聊提出的问题与回复状态</p></div></div>
+                    <p id="help-requests-empty" class="empty" hidden>暂无私聊求助记录。</p>
+                    <ul id="help-requests" class="rows"></ul>
+                  </section>
+                  <section class="panel ai-card" aria-labelledby="result-returns-title">
+                    <div class="section-head"><div><h3 id="result-returns-title">探索结果与看法修订</h3><p class="hint">探索与求助回流后的实际经历、可修正看法与兴趣变化</p></div></div>
+                    <p id="result-returns-empty" class="empty" hidden>暂无探索结果回流。</p>
+                    <ul id="result-returns" class="rows"></ul>
+                  </section>
+                  <section class="panel ai-card ai-card-wide" aria-labelledby="preferences-title">
+                    <div class="section-head"><div><h3 id="preferences-title">长期偏好与变更历程</h3><p class="hint">多次自主选择沉淀出的限域偏好及每次状态修订记录</p></div></div>
+                    <div class="pref-columns">
+                      <div>
+                        <h4 class="subhead">当前偏好</h4>
+                        <p id="preferences-empty" class="empty" hidden>暂无已形成的长期偏好。</p>
+                        <ul id="preferences" class="rows"></ul>
+                      </div>
+                      <div>
+                        <h4 class="subhead">变更历史</h4>
+                        <p id="preference-history-empty" class="empty" hidden>暂无偏好变更历史。</p>
+                        <ul id="preference-history" class="rows"></ul>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </div>
+
+            <div class="subtab-panel" data-subtab-panel="activity:media">
+              <section class="panel card ai-section" id="media-full-review-section" aria-labelledby="media-full-review-title">
+                <div class="section-head">
+                  <div>
+                    <h2 id="media-full-review-title">长片与音频深看进度</h2>
+                    <p id="media-review-caption" class="hint">查看后台按分段检查的长视频/音频覆盖进度、缺口与串联结论</p>
+                  </div>
+                  <span id="media-review-badge" class="badge" data-tone="muted">未启用</span>
+                </div>
+                <p id="media-reviews-empty" class="empty" hidden>暂无长视频或音频审阅任务。</p>
+                <ul id="media-reviews" class="rows"></ul>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PEOPLE & MEMORY -->
+        <section class="tab-panel" data-tab-panel="people" aria-label="身边人与记忆">
+          <div class="status-bar">
+            <span class="badge" id="people-core-state" data-tone="muted">正在读取</span>
+            <span id="admin-state" class="badge" hidden></span>
+            <span id="people-observed" class="timestamp"></span>
+          </div>
+          <p id="people-notice" class="notice" role="status" aria-live="polite" hidden></p>
+
+          <div id="people-snapshot" hidden>
+            <section class="overview people-overview" aria-label="记忆概览">
+              <div class="metric metric-next"><p>她认识的人</p><strong id="count-persons">—</strong><span id="count-persons-note"></span></div>
+              <div class="metric"><p>待关联账号</p><strong id="count-unbound">—</strong><span id="count-unbound-note">还没有绑定到具体的人</span></div>
+              <div class="metric"><p>记忆声明</p><strong id="count-claims">—</strong><span>她记得的条目</span></div>
+              <div class="metric"><p>消息材料</p><strong id="count-messages">—</strong><span>经历过、还可回忆的消息</span></div>
+            </section>
+
+            <div class="subtab-bar" role="tablist" aria-label="身边人与记忆子视图">
+              <button class="subtab-btn is-active" type="button" data-subtab-group="people" data-subtab="people">人物与账号关联 <span id="sub-badge-people" class="nav-badge" hidden>0</span></button>
+              <button class="subtab-btn" type="button" data-subtab-group="people" data-subtab="memory">记忆投影与声明 <span id="sub-badge-links" class="nav-badge" hidden>0</span></button>
+              <button class="subtab-btn" type="button" data-subtab-group="people" data-subtab="management">记忆管理与表达 <span id="sub-badge-management" class="nav-badge" hidden>0</span></button>
+              <button class="subtab-btn" type="button" data-subtab-group="people" data-subtab="audit">重复预览与审计 <span id="sub-badge-audit" class="nav-badge" hidden>0</span></button>
+            </div>
+
+            <div class="subtab-panel is-active" data-subtab-panel="people:people">
+              <div class="workspace people-workspace">
+                <div class="people-column">
+                  <section class="panel card" aria-labelledby="persons-title">
+                    <div class="section-head">
+                      <div><h2 id="persons-title">她认识的人</h2><p id="persons-caption" class="hint"></p></div>
+                    </div>
+                    <p id="persons-empty" class="empty" hidden>还没有关联出具体的人。</p>
+                    <ul id="persons" class="rows"></ul>
+                  </section>
+
+                  <section id="person-detail-panel" class="panel card" aria-labelledby="person-detail-title">
+                    <div class="section-head">
+                      <div><h2 id="person-detail-title">人物卡与交往经历</h2><p id="person-detail-caption" class="hint">点击上方人物查看事实、群内观察、暂定印象与交往来源。</p></div>
+                    </div>
+                    <p id="person-detail-empty" class="empty">请先在左侧选择一位已关联的人物。</p>
+                    <div id="person-detail-body" class="person-detail-body" hidden></div>
+                  </section>
+                </div>
+
+                <div class="people-link-column">
+                  <section class="panel card" aria-label="账号核实与关联">
+                    <div class="right-pane-tabs" role="tablist" aria-label="账号关联视图切换">
+                      <button id="right-tab-candidates" type="button" class="subtab-btn is-active" aria-selected="true">待关联</button>
+                      <button id="right-tab-unbound" type="button" class="subtab-btn" aria-selected="false">所有未关联</button>
+                    </div>
+                    <div class="right-pane-filters">
+                      <label class="filter" for="right-filter-platform">
+                        <span>平台</span>
+                        <select id="right-filter-platform">
+                          <option value="all">全部平台</option>
+                          <option value="qq">QQ（NapCat）</option>
+                          <option value="qq_official">QQ（官方）</option>
+                          <option value="weixin_oc">微信（Native）</option>
+                          <option value="lark">飞书</option>
+                        </select>
+                      </label>
+                      <input id="right-filter-query" type="search" placeholder="筛选账号标识、昵称或群昵称…" autocomplete="off">
+                    </div>
+
+                    <div id="account-links-panel" aria-labelledby="account-links-title">
+                      <div class="section-head">
+                        <div><h2 id="account-links-title">待核实关联候选</h2><p class="hint">先看账号域，同名只作候选；可审核或由双端私聊自证。</p></div>
+                      </div>
+                      <p id="account-links-disabled" class="hint" hidden>当前未启用跨账号关联核实视图。</p>
+                      <p id="account-links-empty" class="empty" hidden>暂无符合筛选条件的账号关联候选或核实记录。</p>
+                      <ul id="account-links" class="rows"></ul>
+                    </div>
+
+                    <div id="unbound-panel" aria-labelledby="unbound-title" hidden>
+                      <div class="section-head">
+                        <div><h2 id="unbound-title">所有未关联账号</h2><p id="unbound-caption" class="hint">勾选同一人的不同账号，把它们关联起来。</p></div>
+                      </div>
+                      <p id="unbound-note" class="hint" hidden></p>
+                      <ul id="unbound" class="rows"></ul>
+                      <p id="unbound-empty" class="empty" hidden>没有符合条件的未关联账号。</p>
+                      <div class="op-bar" id="bind-bar" hidden>
+                        <select id="bind-target" aria-label="关联到哪个人"></select>
+                        <button id="bind-existing" type="button">关联到已有的人</button>
+                        <button id="bind-new" type="button">关联成一个新的人</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+
+            <div class="subtab-panel" data-subtab-panel="people:memory">
+              <div class="single-stack">
+                <section class="panel card" aria-labelledby="projections-title">
+                  <div class="section-head">
+                    <div><h2 id="projections-title">她的记忆</h2><p id="projection-caption" class="hint"></p></div>
+                    <label class="filter" for="projection-kind"><span>类型</span><select id="projection-kind">
+                      <option value="all">全部</option>
+                      <option value="self">自我认识</option>
+                      <option value="relationship">与人关系</option>
+                      <option value="role">角色身份</option>
+                      <option value="summary">概览</option>
+                      <option value="diary">日记</option>
+                    </select></label>
+                  </div>
+                  <p id="projections-empty" class="empty" hidden>她还没有形成可以展示的记忆段落。</p>
+                  <ul id="projections" class="rows"></ul>
+                </section>
+                <section class="panel card" aria-labelledby="claims-title">
+                  <div class="section-head">
+                    <div><h2 id="claims-title">记忆声明</h2><p id="claim-caption" class="hint"></p></div>
+                  </div>
+                  <p id="claims-empty" class="empty" hidden>还没有可展示的记忆声明。</p>
+                  <ul id="claims" class="rows"></ul>
+                </section>
+              </div>
+            </div>
+
+            <div class="subtab-panel" data-subtab-panel="people:management">
+              <div class="single-stack">
+                <p id="memory-mgmt-hint" class="notice" data-tone="muted" hidden>人物与记忆管理扩展视图当前关闭（仅显示基础记忆声明与投影）。如需查看六项详情、疑似重复预览与纠正/撤销操作，请在「互动与表达」中开启该视图并重载插件。</p>
+
+                <section id="memory-mgmt-panel" class="panel card" aria-labelledby="memory-mgmt-title" hidden>
+                  <div class="section-head">
+                    <div><h2 id="memory-mgmt-title">记忆管理 · 六项详情</h2><p id="memory-mgmt-caption" class="hint"></p></div>
+                    <label class="filter" for="memory-status-filter"><span>状态</span><select id="memory-status-filter">
+                      <option value="active">当前有效</option>
+                      <option value="all">全部状态</option>
+                      <option value="disputed">待确认</option>
+                      <option value="superseded">已更正</option>
+                      <option value="redacted">已撤销</option>
+                      <option value="archived">已归档</option>
+                    </select></label>
+                  </div>
+                  <p id="memory-mgmt-empty" class="empty" hidden>当前筛选条件下没有可展示的结构化记忆。</p>
+                  <ul id="memory-mgmt-list" class="rows"></ul>
+                </section>
+
+                <section id="group-expr-panel" class="panel card" aria-labelledby="group-expr-title" hidden>
+                  <div class="section-head">
+                    <div><h2 id="group-expr-title">同群精选表达</h2><p id="group-expr-caption" class="hint">按单个群隔离展示，可在此撤销已失效或不合时宜的条目。</p></div>
+                  </div>
+                  <p id="group-expr-empty" class="empty" hidden>暂无同群精选表达记录。</p>
+                  <ul id="group-expr-list" class="rows"></ul>
+                </section>
+              </div>
+            </div>
+
+            <div class="subtab-panel" data-subtab-panel="people:audit">
+              <div class="single-stack">
+                <section id="duplicate-preview-panel" class="panel card" aria-labelledby="duplicate-preview-title" hidden>
+                  <div class="section-head">
+                    <div><h2 id="duplicate-preview-title">疑似重复记忆预览</h2><p id="duplicate-preview-caption" class="hint">仅同作用域只读预览，不会自动合并。</p></div>
+                  </div>
+                  <p id="duplicate-preview-empty" class="empty" hidden>暂未发现同作用域疑似重复记忆。</p>
+                  <ul id="duplicate-preview-list" class="rows"></ul>
+                </section>
+
+                <section id="memory-audit-panel" class="panel card" aria-labelledby="memory-audit-title" hidden>
+                  <div class="section-head">
+                    <div><h2 id="memory-audit-title">记忆处理记录</h2><p class="hint">每次纠正或撤销都会仅追加记录依据与前后内容</p></div>
+                  </div>
+                  <p id="memory-audit-empty" class="empty" hidden>还没有记忆纠正或撤销记录。</p>
+                  <ul id="memory-audit-list" class="rows"></ul>
+                </section>
+
+                <section class="panel card" aria-labelledby="audit-title">
+                  <div class="section-head">
+                    <div><h2 id="audit-title">关联操作记录</h2><p class="hint">每次手动关联都会留下审计</p></div>
+                  </div>
+                  <p id="audit-empty" class="empty" hidden>还没有手动关联过账号。</p>
+                  <ul id="audit" class="rows"></ul>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: UNIFIED DIAGNOSTICS & TROUBLESHOOTING (LOW FREQUENCY) -->
+        <section class="tab-panel" data-tab-panel="diagnostics" aria-label="系统与排障">
+          <div class="single-stack">
+            <div class="panel card">
+              <div class="section-head">
+                <div>
+                  <h2>数据库完整性检查</h2>
+                  <p class="description">在独立只读线程执行 <code>PRAGMA quick_check</code>，检查账本健康状况而不阻塞收发。</p>
+                </div>
+                <button id="check-db-health" type="button" class="secondary">手动检查数据库</button>
+              </div>
+              <p id="db-health-summary" class="probe-pill"></p>
+            </div>
+
+            <div class="panel card">
+              <div class="section-head">
+                <div>
+                  <h2>只读账本诊断报告</h2>
+                  <p class="description">查看活跃熔断、未确认投递、模型调用失败及 Prompt Cache 健康建议。</p>
+                </div>
+                <button id="load-diagnostics" type="button" class="secondary">生成诊断报告</button>
+              </div>
+              <div id="diagnostics-output" class="diag-output">
+                <p class="description">点击右上角「生成诊断报告」按需拉取当前运行时只读诊断。</p>
+              </div>
+            </div>
+
+            <div class="panel card">
+              <div class="section-head">
+                <div>
+                  <h2>内存诊断日志（只读）</h2>
+                  <p class="description">查看最近保留在内存环形缓冲区内的诊断记录（不写盘）。</p>
+                </div>
+                <div class="log-controls">
+                  <select id="log-level" aria-label="日志级别">
+                    <option value="">全部级别</option>
+                    <option value="INFO">INFO 及以上</option>
+                    <option value="WARN">WARN 及以上</option>
+                    <option value="ERROR">仅 ERROR</option>
+                  </select>
+                  <input id="log-keyword" type="search" placeholder="过滤关键字…" autocomplete="off">
+                  <button id="load-logs" type="button" class="secondary">拉取日志</button>
+                </div>
+              </div>
+              <div id="logs-output" class="log-list">
+                <p class="description">点击「拉取日志」读取最近缓冲条目。</p>
+              </div>
+            </div>
+
+            <section class="panel card" aria-labelledby="handoffs-title">
+              <div class="section-head">
+                <div>
+                  <h2 id="handoffs-title">跨通道接续</h2>
+                  <p class="hint">主通道无法发送或超窗时，转入备用私聊或群内续答的投递追踪</p>
+                </div>
+              </div>
+              <p id="handoffs-empty" class="empty" hidden>暂无接续记录。</p>
+              <ul id="handoffs" class="rows"></ul>
+            </section>
+
+            <section class="panel card ai-section" id="turn-waterfall-section" aria-labelledby="turn-waterfall-title">
+              <div class="section-head">
+                <div>
+                  <h2 id="turn-waterfall-title">回合端到端瀑布诊断</h2>
+                  <p id="waterfall-caption" class="hint">按回合查看入站归档、合批门控、模型决策与缓存、投递分段及拦截原因码</p>
+                </div>
+              </div>
+              <p id="turn-waterfalls-empty" class="empty" hidden>暂无回合瀑布记录。</p>
+              <ol id="turn-waterfalls" class="timeline"></ol>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="confirm-dialog">
+    <form id="confirm-form" method="dialog">
+      <h2 id="confirm-title">确认操作</h2>
+      <p id="confirm-description" class="confirm-description"></p>
+      <div id="confirm-value-group" hidden>
+        <label class="confirm-label" for="confirm-value">更正后的内容（必填）</label>
+        <textarea id="confirm-value" rows="3" maxlength="512" placeholder="例如：平时更常喝低因拿铁"></textarea>
+      </div>
+      <label class="confirm-label" for="confirm-reason">依据（必填，会记录在审计里）</label>
+      <textarea id="confirm-reason" rows="3" maxlength="512" placeholder="例如：这两个号是同一个人（线下确认）"></textarea>
+      <p id="confirm-error" class="confirm-error" hidden></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" type="submit" value="cancel" formnovalidate>取消</button>
+        <button id="confirm-ok" type="submit" value="ok">确认</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
